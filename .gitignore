@@ -30,3 +30,7 @@ Thumbs.db
 dist/
 build/
 tmp/
+
+# Ignore seed and delete script
+seedAdmin.js
+deleteAdmin.js

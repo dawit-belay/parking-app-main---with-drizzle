@@ -4,6 +4,8 @@ import cors from "cors";
 
 import carRoutes from './routes/cars.routes.js'
 import priceRanges  from './routes/price.routes.js';
+import adminRoutes from './routes/admin.routes.js';
+import officerRoutes from './routes/officer.routes.js';
 
 const app = express();
 
@@ -19,6 +21,8 @@ app.get('/',(req,res) =>{
 
 app.use('/', carRoutes);
 app.use('/', priceRanges);
+app.use('/', adminRoutes);
+app.use('/', officerRoutes);
 
 app.listen(port,"0.0.0.0", () => {
     console.log(`Server is running on http://localhost:${port}`);

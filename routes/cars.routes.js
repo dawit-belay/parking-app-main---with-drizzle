@@ -4,9 +4,11 @@ import {priceRanges } from '../db/schema.js';
 import db from "../db/index.js";
 import {eq,desc,and,lte,gte} from "drizzle-orm";
 
+import { verifyToken, verifyOfficer } from "../middleware/authMiddleware.js";
+
 const router = express.Router();
 
-router.post("/cars/checkin", async(req,res) => {
+router.post("/cars/checkin",  verifyToken, async(req,res) => {
     const { plate_number } = req.body;
 
     if (!plate_number) {
@@ -32,7 +34,7 @@ router.post("/cars/checkin", async(req,res) => {
     return res.json({message: `new car with plate_number of: ${plate_number} is parked`,result})
 });
 
-router.post("/cars/checkout", async (req, res) => {
+router.post("/cars/checkout",  verifyToken,  async (req, res) => {
   const { plate_number } = req.body;
 
   if (!plate_number) {
@@ -91,12 +93,12 @@ router.post("/cars/checkout", async (req, res) => {
 
 
 
-router.get('/cars',async (req,res) =>{
+router.get('/cars',  verifyToken, async (req,res) =>{
     const cars = await db.select({
       plate_number: carsTable.plate_number,
       start_time: carsTable.start_time,
       status: carsTable.status
-})
+      })
     .from(carsTable)
     .where(eq(carsTable.status, "in"))
     return res.json(cars);
