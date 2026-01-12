@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import cors from "cors";
 
+import authRoutes from './routes/auth.routes.js';
 import carRoutes from './routes/cars.routes.js'
 import priceRanges  from './routes/price.routes.js';
 import adminRoutes from './routes/admin.routes.js';
@@ -18,7 +19,7 @@ app.get('/',(req,res) =>{
     return res.json({status: 'server is up and running...'})
 });
 
-
+app.use('/', authRoutes);
 app.use('/', carRoutes);
 app.use('/', priceRanges);
 app.use('/', adminRoutes);
