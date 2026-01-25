@@ -1,10 +1,10 @@
 import express from 'express';
 import {carsTable} from '../db/schema.js';
-import {priceRanges } from '../db/schema.js';
 import db from "../db/index.js";
-import {eq,desc,and,lte,gte} from "drizzle-orm";
+import {eq,desc} from "drizzle-orm";
 
 import { verifyToken, verifyOfficer } from "../middleware/authMiddleware.js";
+import { calculateParkingFee } from "../utils/parkingFee.js";
 
 const router = express.Router();
 
@@ -54,36 +54,38 @@ router.post("/cars/checkout",  verifyToken,  async (req, res) => {
       return res.status(404).json({ error: "Car not found or already checked out." });
     }
 
+    if (car.status === "out") {
+      return res.status(400).json({ error: "Car has already been checked out." });
+    }
+
     const end_time = new Date();
     const minutes = Math.ceil((end_time - car.start_time) / (1000 * 60));
 
-    // Find price range
-    const [range] = await db
-      .select()
-      .from(priceRanges)
-      .where(and(
-        lte(priceRanges.min_minutes, minutes),
-        gte(priceRanges.max_minutes, minutes)
-      ))
-      .limit(1);
-
-    if (!range) {
-      return res.status(404).json({ error: "No price range found for duration." });
-    }
-
-    const price = Number(range.price);
+    // Calculate fee using the configurable parking rates
+    const feeResult = await calculateParkingFee(minutes);
+    const price = feeResult.fee;
 
     // Update the car record
     await db
       .update(carsTable)
-      .set({ end_time, price,duration_minutes: minutes,status: "out" })
+      .set({ end_time, price, duration_minutes: minutes, status: "out" })
       .where(eq(carsTable.id, car.id));
 
     res.json({
       plate_number,
       duration_minutes: minutes,
-      price,
+      price: feeResult.formattedPrice,
+      tier: feeResult.tier,
+      ...(feeResult.days && { days: feeResult.days }),
       message: "Checkout successful",
+      ratesApplied: {
+        gracePeriodMins: feeResult.ratesApplied.gracePeriodMins,
+        shortStayMaxMins: feeResult.ratesApplied.shortStayMaxMins,
+        shortStayRate: `${feeResult.ratesApplied.shortStayRate} ETB`,
+        midStayMaxMins: feeResult.ratesApplied.midStayMaxMins,
+        midStayRate: `${feeResult.ratesApplied.midStayRate} ETB`,
+        dailyFlatRate: `${feeResult.ratesApplied.dailyFlatRate} ETB`
+      }
     });
   } catch (err) {
     console.error(err);

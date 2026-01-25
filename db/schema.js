@@ -52,3 +52,17 @@ export const payments = pgTable("payments", {
   method: varchar("method", { length: 20 }).default("cash"), // cash | card | mobile
   paid_at: timestamp("paid_at").defaultNow().notNull(),
 });
+
+// PARKING CONFIG TABLE — admin-configurable parking rates
+export const parkingConfig = pgTable("parking_config", {
+  id: uuid().defaultRandom().primaryKey(),
+  grace_period_mins: integer('grace_period_mins').default(15).notNull(),      // Free parking period
+  short_stay_max_mins: integer('short_stay_max_mins').default(120).notNull(), // Up to 2 hours
+  short_stay_rate: numeric('short_stay_rate', { precision: 10, scale: 2 }).default('50').notNull(), // 50 ETB
+  mid_stay_max_mins: integer('mid_stay_max_mins').default(240).notNull(),     // Up to 4 hours
+  mid_stay_rate: numeric('mid_stay_rate', { precision: 10, scale: 2 }).default('100').notNull(),    // 100 ETB
+  daily_flat_rate: numeric('daily_flat_rate', { precision: 10, scale: 2 }).default('200').notNull(), // 200 ETB
+  currency: varchar('currency', { length: 10 }).default('ETB').notNull(),
+  updated_at: timestamp('updated_at').defaultNow().notNull(),
+  updated_by: uuid('updated_by').references(() => usersTable.id),
+});
