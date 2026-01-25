@@ -24,6 +24,26 @@ export function verifyAdmin(req, res, next) {
   next();
 }
 
+// Middleware for read-only access (allows admin, officer, and demo users)
+export function verifyReadAccess(req, res, next) {
+  const allowedRoles = ["admin", "officer", "demo"];
+  if (!allowedRoles.includes(req.user.role)) {
+    return res.status(403).json({ message: "Access forbidden." });
+  }
+  next();
+}
+
+// Middleware to block demo users from write operations
+export function blockDemoWrite(req, res, next) {
+  if (req.user.role === "demo") {
+    return res.status(403).json({ 
+      message: "Demo account cannot make changes. Please login with an admin account.",
+      requiresLogin: true 
+    });
+  }
+  next();
+}
+
 export function verifyOfficer(req, res, next) {
   if (req.user.role !== "officer") {
     return res.status(403).json({ message: "Access forbidden. Parking officers only." });

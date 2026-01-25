@@ -6,7 +6,7 @@ import 'dotenv/config';
 import db from "../db/index.js";
 import { usersTable } from "../db/schema.js";
 import { eq } from "drizzle-orm";
-import { verifyToken, verifyAdmin } from "../middleware/authMiddleware.js";
+import { verifyToken, verifyAdmin, verifyReadAccess, blockDemoWrite } from "../middleware/authMiddleware.js";
 import { 
   getParkingRates, 
   updateRates, 
@@ -128,8 +128,9 @@ router.get("/admindashboard", verifyToken, verifyAdmin, (req, res) => {
 /**
  * GET /admin/rates - Get current parking rates configuration
  * Returns all configurable parking rate values
+ * Accessible by admin, officer, and demo users
  */
-router.get("/admin/rates", verifyToken, verifyAdmin, async (req, res) => {
+router.get("/admin/rates", verifyToken, verifyReadAccess, async (req, res) => {
   try {
     const rates = await getParkingRates();
     res.json({
@@ -161,7 +162,7 @@ router.get("/admin/rates", verifyToken, verifyAdmin, async (req, res) => {
  * - midStayRate: Price for mid stay in ETB
  * - dailyFlatRate: Daily flat rate price in ETB
  */
-router.put("/admin/rates", verifyToken, verifyAdmin, async (req, res) => {
+router.put("/admin/rates", verifyToken, blockDemoWrite, verifyAdmin, async (req, res) => {
   try {
     const {
       gracePeriodMins,
@@ -224,10 +225,10 @@ router.put("/admin/rates", verifyToken, verifyAdmin, async (req, res) => {
 
 /**
  * POST /admin/rates/calculate - Preview fee calculation
- * Allows admin to test fee calculation with current or custom rates
+ * Allows admin/demo to test fee calculation with current or custom rates
  * Body: { minutes: number, customRates?: object }
  */
-router.post("/admin/rates/calculate", verifyToken, verifyAdmin, async (req, res) => {
+router.post("/admin/rates/calculate", verifyToken, verifyReadAccess, async (req, res) => {
   try {
     const { minutes, customRates } = req.body;
 
@@ -260,10 +261,10 @@ router.post("/admin/rates/calculate", verifyToken, verifyAdmin, async (req, res)
 });
 
 /**
- * POST /admin/rates/reset - Reset rates to defaults
+ * POST /admin/rates/reset - Reset rates to defaults (Admin only)
  * Resets all parking rates to system defaults
  */
-router.post("/admin/rates/reset", verifyToken, verifyAdmin, async (req, res) => {
+router.post("/admin/rates/reset", verifyToken, blockDemoWrite, verifyAdmin, async (req, res) => {
   try {
     const result = await updateRates(
       {

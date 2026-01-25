@@ -30,9 +30,9 @@ router.post("/auth/login", async (req, res) => {
       return res.status(401).json({ message: "Invalid email or password." });
     }
 
-    // Check if user is admin or officer
-    if (user.role !== "admin" && user.role !== "officer") {
-      return res.status(403).json({ message: "Unauthorized. Only admin and officer can login." });
+    // Check if user is admin, officer, or demo
+    if (user.role !== "admin" && user.role !== "officer" && user.role !== "demo") {
+      return res.status(403).json({ message: "Unauthorized. Only admin, officer, and demo users can login." });
     }
 
     // Verify password

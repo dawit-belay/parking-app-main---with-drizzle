@@ -3,12 +3,12 @@ import {carsTable} from '../db/schema.js';
 import db from "../db/index.js";
 import {eq,desc} from "drizzle-orm";
 
-import { verifyToken, verifyOfficer } from "../middleware/authMiddleware.js";
+import { verifyToken, verifyOfficer, blockDemoWrite, verifyReadAccess } from "../middleware/authMiddleware.js";
 import { calculateParkingFee } from "../utils/parkingFee.js";
 
 const router = express.Router();
 
-router.post("/cars/checkin",  verifyToken, async(req,res) => {
+router.post("/cars/checkin", verifyToken, blockDemoWrite, async(req,res) => {
     const { plate_number } = req.body;
 
     if (!plate_number) {
@@ -34,7 +34,7 @@ router.post("/cars/checkin",  verifyToken, async(req,res) => {
     return res.json({message: `new car with plate_number of: ${plate_number} is parked`,result})
 });
 
-router.post("/cars/checkout",  verifyToken,  async (req, res) => {
+router.post("/cars/checkout", verifyToken, blockDemoWrite, async (req, res) => {
   const { plate_number } = req.body;
 
   if (!plate_number) {
