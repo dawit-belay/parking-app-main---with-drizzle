@@ -1,36 +1,82 @@
 # Node dependencies
 node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.npm
+.yarn/
 
-# Environment variables
+# Environment variables (IMPORTANT: Never commit these!)
 .env
 .env.local
 .env.development
 .env.production
+.env.test
+.env*.local
 
 # Logs
 logs/
 *.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
 
-# Drizzle ORM generated files
+# Drizzle ORM generated migration SQL files (keep meta/ for migration tracking)
 drizzle/*.sql
-drizzle/meta/
 
 # OS/system files
 .DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
 Thumbs.db
+Desktop.ini
 
-# IDE/editor
+# IDE/editor files
 .vscode/
 .idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+*.sublime-project
+*.sublime-workspace
 
 # Build or cache
 dist/
 build/
 tmp/
+.cache/
+.parcel-cache/
+.next/
+out/
+.nuxt/
 
-# Ignore seed and delete script
-seedAdmin.js
-deleteAdmin.js
+# Test files (temporary test scripts)
+test-*.js
+*-test.js
+check-*.js
+
+# Optional: Keep seedAdmin.js and deleteAdmin.js in repo for deployment
+# If you want to ignore them, uncomment the lines below:
+# seedAdmin.js
+# deleteAdmin.js
+
+# Coverage reports
+coverage/
+.nyc_output/
+*.lcov
+
+# Optional npm cache
+.npm
+.eslintcache
+
+# Optional REPL history
+.node_repl_history
+
+# Optional lock files (uncomment if you don't want to commit package-lock.json)
+# package-lock.json
+# yarn.lock
+# pnpm-lock.yaml
